@@ -98,7 +98,11 @@ Keep the bubble compact with a scrollable list, a fixed action row and a short s
 
 ## Character
 
-The visual reference is [Edwina Edwards from *Lord of the Mysteries*](https://lordofmysteries.wiki.gg/wiki/Edwina_Edwards). Borrow her composed expression, pale blue eyes and neatly tied chestnut hair. Mirelle is a maritime archivist. Give her a gold-trimmed ink-blue capelet, an ivory collar, a folded-paper hairpin and a red bookmark. The bookmark doubles as a pointer when she looks up at the list.
+Use the [original Mirelle illustration](docs/reference/mirelle.png) as the primary reference for her appearance, seated pose, clothing and color palette.
+
+<a href="docs/reference/mirelle.png"><img src="docs/reference/mirelle.png" width="320" alt="Mirelle sits on two books in a gold-trimmed blue capelet, looking up from an open folio with a red bookmark."></a>
+
+The character design draws inspiration from [Edwina Edwards from *Lord of the Mysteries*](https://lordofmysteries.wiki.gg/wiki/Edwina_Edwards). Borrow her composed expression, pale blue eyes and neatly tied chestnut hair. Mirelle is a maritime archivist. Give her a gold-trimmed ink-blue capelet, an ivory collar, a folded-paper hairpin and a red bookmark. The bookmark doubles as a pointer when she looks up at the list.
 
 Design for a small silhouette. Seat her on two closed books with an open folio in her lap. Keep the face and hands readable against both pale and dark windows. Use an ink outline and a narrow light rim. The bubble should look like a slip of paper tucked into the book, with system text, high-contrast colors and a short tail aimed toward her.
 
