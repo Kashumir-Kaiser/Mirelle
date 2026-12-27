@@ -1,0 +1,9 @@
+# Executable / release SHA-256 / upstream archive (Linux x86-64).
+kani-bundle 1e1085ea784c153027bc0160b37fc530efbebad31751158f2a8063684de23e35 https://github.com/model-checking/kani/releases/download/kani-0.69.0/kani-0.69.0-x86_64-unknown-linux-gnu.tar.gz
+qpdf 97a6a97d983827e9e89694b02936c41bd832af0646a7dd0058825cb4f6da4f04 https://github.com/qpdf/qpdf/releases/download/v12.4.4/qpdf-12.4.4-bin-linux-x86_64.zip
+cargo-fuzz b5b704018b63e0f151c17a057ac53b5111e1db545d1b9f72fee79f08a545931c https://github.com/rust-fuzz/cargo-fuzz/releases/download/0.13.2/cargo-fuzz-0.13.2-x86_64-unknown-linux-musl.tar.gz
+cargo-deny f035cdae94653ba549241b4ef9e442b35649e9f7f5c1ee462381571763a9ff8c https://github.com/EmbarkStudios/cargo-deny/releases/download/0.22.3/cargo-deny-0.22.3-x86_64-unknown-linux-musl.tar.gz
+cargo-llvm-cov bbb821cd0a04d712d80a667724b86139373fdf534e51cdbf158ece6d90613267 https://github.com/taiki-e/cargo-llvm-cov/releases/download/v0.9.4/cargo-llvm-cov-x86_64-unknown-linux-musl.tar.gz
+cargo-machete 785d381985140ffa172246d82089adeb7f2eb9c774d961c48f77a4494023afb5 https://github.com/bnjbvr/cargo-machete/releases/download/v0.10.1/cargo-machete-v0.10.1-x86_64-unknown-linux-musl.tar.gz
+cargo-nextest 20e8811cceb5e48aadaec635b5f8429933d358ab701891f2eebb31a8e1c080a1 https://github.com/nextest-rs/nextest/releases/download/cargo-nextest-0.9.154/cargo-nextest-0.9.154-x86_64-unknown-linux-musl.tar.gz
+oxipng 1813750ef592c5350ca79c88f98b2c0876d05c826dc7156245256d4255c1ad17 https://github.com/oxipng/oxipng/releases/download/v10.2.1/oxipng-10.2.1-x86_64-unknown-linux-musl.tar.gz

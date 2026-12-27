@@ -6,7 +6,63 @@ Mirelle sits above the taskbar in the lower-left corner of your screen, reading 
 
 > **Design stage · Windows 11 first.** This repository starts with a product and engineering plan. There is no executable yet. The PDF experiments below exercise qpdf directly. The memory and latency figures are design targets.
 
-[Interactions](#interactions) · [Character](#character) · [Stack](#stack) · [Idle behavior](#idle-behavior) · [File processing](#file-processing) · [Verification](#verification) · [Performance tests](#performance-tests)
+[Cloud setup](#codex-cloud-environment) · [Interactions](#interactions) · [Character](#character) · [Stack](#stack) · [Idle behavior](#idle-behavior) · [File processing](#file-processing) · [Verification](#verification) · [Performance tests](#performance-tests)
+
+## Codex cloud environment
+
+Use the repository root as the working directory. On the [cloud environment settings page](https://developers.openai.com/codex/cloud/environments/), select the Linux x86-64 image and enter these two commands in their respective fields. The default profile installs the entire toolchain.
+
+| Field | Command |
+| --- | --- |
+| Setup script | `bash setup.sh` |
+| Maintenance script | `bash maintenance.sh` |
+
+The first run needs package downloads, root or passwordless sudo for apt, and a writable home directory. Use Ubuntu 24.04 with Universe or Debian 13. Allow about 16 GiB of free space for the full installation and build artifacts. The Rust toolchains, Cargo registry, verification packages and download cache occupied roughly 9 GiB in testing, excluding system packages. Use a multi-GiB machine. A 1 GiB runner handled Wine but ran out of memory preparing Miri.
+
+The two entry points share an installer. It locks the tool directory, checks a fingerprint of the setup files and runs a quick health check. A healthy cache resumes without downloading packages. Changed scripts, a missing tool or an incomplete install trigger provisioning. Tool downloads and temporary test projects stay outside the repository. No application manifest is needed.
+
+### Using the tools
+
+Setup and task shells have separate environments. In a new task, use `source scripts/cloud/env.sh` or prefix a single command with `bash scripts/cloud/env.sh`. The scripts leave shell startup files unchanged.
+
+```bash
+# Check the cache without installing anything.
+bash maintenance.sh --check
+
+# Exercise the installed tools using disposable fixtures.
+bash scripts/cloud/check.sh
+
+# Run just the Win64 compiler, display and recording checks.
+bash scripts/cloud/wine.sh --smoke
+
+# Run a single tool with the pinned environment.
+bash scripts/cloud/env.sh cargo kani --version
+```
+
+Use `bash maintenance.sh --repair` to rerun provisioning. If system packages have already been supplied, set `MIRELLE_SKIP_APT=1`. Set `MIRELLE_HOME` to an absolute path to move the tool directory from `~/.local/share/mirelle-cloud`. Existing Cargo and rustup homes are honored. Keep the same settings for setup, maintenance and subsequent tasks.
+
+### Installed toolchain
+
+| Area | What the environment provides |
+| --- | --- |
+| Rust and Windows | Rust 1.101.0, rustfmt, Clippy, LLVM tools, the `x86_64-pc-windows-gnu` target, MinGW-w64, Wine64, Xvfb, Xauth, xdotool, FFmpeg and ImageMagick. |
+| Profiling | Hyperfine, Valgrind Memcheck and Callgrind, Heaptrack, perf, strace, Clang, ASan, UBSan, clang-tidy, LLD, LLVM, binutils, CMake and Ninja. |
+| Code and dependency checks | cargo-bloat, cargo-machete, cargo-deny, cargo-nextest, cargo-llvm-cov, ShellCheck and shfmt. The offline test runs the dependency bans check. Vulnerability checks also need an advisory database. |
+| Rust testing | Proptest and libFuzzer dependencies cached for scratch fixtures, cargo-fuzz and [Miri](https://github.com/rust-lang/miri) on nightly-2026-11-25. Specify `--target x86_64-unknown-linux-gnu` when running the prebuilt fuzzer. |
+| Bounded verification | [Kani 0.69.0](https://model-checking.github.io/kani/install-guide.html) with its matching compiler and bundled CBMC 6.11.0, plus Z3. |
+| Additional proofs | Verus with Rust 1.100.1, Lean 4.36.0 and Lake, F* 2026.03.24, hax 0.5.1, Charon, Aeneas and Frama-C WP. The F* version matches the imports in Aeneas’ bundled primitives. |
+| File fixtures | qpdf 12.4.4, Oxipng 10.2.1 and libjpeg-turbo command-line tools. |
+
+If space is limited, set `MIRELLE_PROFILE=core` in the environment settings. This omits the additional proofs row while retaining Wine, Kani, CBMC, Z3 and the other tools. The default is `full`. Download hashes are in [assets.txt](scripts/cloud/assets.txt), [install.sh](scripts/cloud/install.sh) and [proofs.sh](scripts/cloud/proofs.sh). When apt lacks Frama-C, the installer extracts [matching Debian packages](scripts/cloud/frama-debs.txt) into an isolated prefix.
+
+### What the checks cover
+
+- [File tests](scripts/cloud/file_smoke.py) verify page order with a repeated input, split results, decoded PDF content, transparent PNG samples and JPEG pixels.
+- [Proof tests](scripts/cloud/proof_smoke.sh) check small contracts and a minimum function. They run a Lean proof, confirm Rust-to-Lean extraction and prove commutativity on the extracted F* function. Building the entire generated Lean project requires separate Lake dependencies.
+- [Tool tests](scripts/cloud/check.sh) use a temporary Cargo project for linting, generated tests, coverage, dependency analysis, Miri, fuzzing and cross-compilation. They also run native memory and CPU probes. Where ptrace is blocked, the fuzz test disables LeakSanitizer for that invocation and retains AddressSanitizer and Valgrind. Kernel restrictions on perf are reported separately.
+- [Wine tests](scripts/cloud/wine.sh) compile disposable C and Rust programs, verify 64-bit execution, inspect the virtual display and capture a frame with FFmpeg. Run a trusted executable with `bash scripts/cloud/wine.sh ./program.exe`. Each invocation gets an isolated, temporary Wine prefix. Use `bash scripts/cloud/check.sh --no-wine` only when a host blocks X11 or Wine sockets. It still checks Windows cross-compilation.
+
+Wine exercises the GNU Windows target. Final MSVC builds, Explorer drag and drop, native accessibility, DPI transitions, idle RAM and power measurements still require real Windows. Aseprite remains an authoring tool for the artist’s workstation.
 
 ## Interactions
 
@@ -194,7 +250,7 @@ This reduces planner storage from proportional to page count to proportional to 
 | [Proptest](https://github.com/proptest-rs/proptest) and [cargo-fuzz](https://rust-fuzz.github.io/book/cargo-fuzz.html) | Compare the two implementations on generated plans. Exercise range parsing, Unicode names, invalid metadata and truncated worker messages. | Fast regression tests and saved counterexamples. |
 | [Kani](https://github.com/model-checking/kani) | Check a move of any row to any valid position for up to six rows. Check pixel arithmetic against a wider integer reference. Explore cancel, retry and late completion for two job IDs. | First formal check in Linux CI. State each bound and require [unwinding assertions](https://model-checking.github.io/kani/tutorial-loop-unwinding.html) to pass. |
 | [Verus](https://github.com/verus-lang/verus) | Prove that appending a valid span extends the sequence by exactly its specified pages and preserves the previous prefix. Prove that only the current, confirmed, validated job can reach the save action. | Preferred next step for general properties of the supported Rust core. Model OS operations as explicit assumptions. |
-| [Lean 4](https://lean-lang.org/) or [F*](https://fstar-lang.org/) | Use [hax](https://github.com/pereq-dev/hax) on a small production module. Try `cargo hax into lean` via Charon and [Aeneas](https://github.com/AeneasVerif/aeneas), or `cargo hax into fstar`. Prove equivalence to the same sequence specification. | Alternative if the selected module extracts cleanly. Pin compatible tools on Linux or WSL. Keep one general proof route per property. |
+| [Lean 4](https://lean-lang.org/) or [F*](https://fstar-lang.org/) | Use [hax](https://github.com/pereq-dev/hax) on a small production module. Use `cargo hax into lean` via Charon and [Aeneas](https://github.com/AeneasVerif/aeneas). For F*, invoke Charon and the Aeneas F* backend directly as in the proof tests. Prove equivalence to the same sequence specification. | Alternative if the selected module extracts cleanly. Pin compatible tools on Linux or WSL. Keep one general proof route per property. |
 | [Frama-C WP](https://www.frama-c.com/fc-plugins/wp.html) or [CBMC](https://www.cprover.org/cbmc/) | Check pointer ranges, strides and buffer lengths if a custom C shim is introduced. | Conditional. A proof of a wrapper says nothing about a separate codec process. |
 
 No planner proof establishes that a PDF renders correctly, a COM object releases its handles or the UI consumes little RAM. Use fixture comparisons, Windows integration tests and traces for those claims.
