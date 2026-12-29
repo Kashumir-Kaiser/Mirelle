@@ -1,8 +1,8 @@
 # Mirelle
 
-[![Download Mirelle 0.1.0 for Windows x64 (ZIP)](docs/reference/download-windows.svg)](https://github.com/Kashumir-Kaiser/Mirelle/releases/download/v0.1.0/Mirelle-0.1.0-win64.zip)
+[![Download Mirelle 0.1.1 for Windows x64 (ZIP)](docs/reference/download-windows.svg)](https://github.com/Kashumir-Kaiser/Mirelle/releases/download/v0.1.1/Mirelle-0.1.1-win64.zip)
 
-**Windows 11 x64 · 24H2 or later · 4.3 MB** · [Release notes and SHA-256](https://github.com/Kashumir-Kaiser/Mirelle/releases/tag/v0.1.0)
+**Windows 11 x64 · 24H2 or later · 4.3 MB** · [Release notes and SHA-256](https://github.com/Kashumir-Kaiser/Mirelle/releases/tag/v0.1.1)
 
 Choose **Extract All**, keep the files together and open **Mirelle.exe**. No installer or additional runtime is required.
 
@@ -10,13 +10,15 @@ Choose **Extract All**, keep the files together and open **Mirelle.exe**. No ins
 
 <a href="docs/reference/mirelle.png"><img src="docs/reference/mirelle.png" width="224" align="right" alt="Mirelle reads a blue book while wearing a gold-trimmed capelet"></a>
 
-**0.1.0 engineering preview** for Windows 11 x64, version 24H2 or later. The portable build is unsigned. Use trusted synthetic copies in a test account. Keep Windows security protections enabled. Signing, a real installation on a clean Windows machine and native isolation, accessibility, power and performance qualification are outstanding. Wine checks cover specific controls and worker operations only.
+**0.1.1 engineering preview** for Windows 11 x64, version 24H2 or later. The portable build is unsigned. Use trusted synthetic copies in a test account. Keep Windows security protections enabled. The Windows Server 2025 test opened the extracted app, added two PDFs, merged seven pages and saved a lossless PNG optimization. A clean Windows 11 installation, full security review, accessibility, power and performance qualification are outstanding.
+
+**Upgrading from 0.1.0** — Quit Mirelle from the tray and extract the entire new ZIP into an empty folder. This version fixes protected worker startup and stream checks. File processing requires Windows AppContainer. Wine cannot provide it.
 
 [Quick start](docs/quick-start.txt) · [All 20 features](docs/features.md) · [Build](docs/engineering.md) · [Tests and release gaps](docs/verification.md) · [Measurements](docs/benchmarks.md) · [Original plan](docs/plan/README.md)
 
 ## Try the packet
 
-1. Extract the entire `Mirelle-0.1.0-win64.zip` to a fresh local folder. Extract `Mirelle-samples.zip` somewhere separate. Leave the executables and DLLs together. Start `Mirelle.exe` as a standard user.
+1. Extract the entire `Mirelle-0.1.1-win64.zip` to a fresh local folder. Extract `Mirelle-samples.zip` somewhere separate. Leave the executables and DLLs together. Start `Mirelle.exe` as a standard user.
 2. Choose **appendix.pdf**, **report.pdf** and **cover.pdf**. Review any skipped files. Choose **Merge**. Put the cover first, followed by the report and appendix. Drag rows or use **Move up** and **Move down**.
 3. Check the intervals **1**, **2–7**, **8–9**. Choose **Merge 9 pages** and review the destination in the save dialog. Confirm a new name outside the application and settings folders. Use **Open folder** to find the packet.
 4. Try splitting after `1,7` and extracting `8-9,1,8`. Review the repeated page. Page operations can discard document-level features. Extraction is unsafe for redaction.
