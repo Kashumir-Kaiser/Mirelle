@@ -1,5 +1,11 @@
 # Mirelle
 
+[![Download Mirelle 0.1.0 for Windows x64 (ZIP)](docs/reference/download-windows.svg)](https://github.com/Kashumir-Kaiser/Mirelle/releases/download/v0.1.0/Mirelle-0.1.0-win64.zip)
+
+**Windows 11 x64 · 24H2 or later · 4.3 MB** · [Release notes and SHA-256](https://github.com/Kashumir-Kaiser/Mirelle/releases/tag/v0.1.0)
+
+Choose **Extract All**, keep the files together and open **Mirelle.exe**. No installer or additional runtime is required.
+
 **A desktop reader for merging, splitting and compressing PDFs and optimizing PNG and JPEG copies locally.** She reads above the taskbar. Drop files on the book or choose them from the tray. The paper above her shows what will be saved. Each operation needs a separate confirmation.
 
 <a href="docs/reference/mirelle.png"><img src="docs/reference/mirelle.png" width="224" align="right" alt="Mirelle reads a blue book while wearing a gold-trimmed capelet"></a>
