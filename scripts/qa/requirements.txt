@@ -1,0 +1,9 @@
+# Tested Linux QA environment. Python 3.12 or 3.13 is recommended.
+# No Python packages are required to use the Windows application.
+numpy==2.3.5
+Pillow==13.0.0
+psutil==7.2.2
+PyMuPDF==1.26.6
+scipy==1.17.0
+jsonschema==4.26.0
+referencing==0.37.0

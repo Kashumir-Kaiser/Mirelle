@@ -1,0 +1,1 @@
+{"stamp":{"version":2,"job":1,"revision":2,"seq":1},"task":{"Create":{"recipe":{"Assemble":[{"slot":0,"first":1,"last":2}]},"sources":[{"Pdf":{"pages":2,"tagged":false}}]}}}

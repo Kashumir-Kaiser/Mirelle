@@ -1,0 +1,41 @@
+[package]
+name = "mirelle-worker"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[features]
+lab-counters = ["mirelle-broker/lab-counters"]
+
+[dependencies]
+mirelle-core.workspace = true
+mirelle-wire.workspace = true
+serde_json.workspace = true
+oxipng = { version = "=10.2.1", default-features = false }
+png.workspace = true
+crc32fast = "1"
+memchr = "2"
+jpeg-encoder = "=0.7.1"
+flate2 = "1"
+
+[target.'cfg(windows)'.dependencies]
+windows = { workspace = true, features = [
+    "Win32_System_Ole", "Win32_UI_Shell", "Win32_Graphics_Imaging", "Win32_System_Com", "Win32_System_Com_StructuredStorage",
+    "Win32_System_Variant", "Win32_Graphics_Gdi", "Win32_Foundation",
+] }
+
+[dev-dependencies]
+mirelle-broker.workspace = true
+mirelle-desktop = { path = "../desktop" }
+tempfile.workspace = true
+
+[build-dependencies]
+embed-resource = "3.0"
+
+[package.metadata.cargo-machete]
+# The build script imports ../resources.rs, which calls embed_resource.
+ignored = ["embed-resource"]

@@ -1,0 +1,14 @@
+/target/
+/dist/
+**/target/
+__pycache__/
+*.pyc
+*.profraw
+*.etl
+*.pfx
+*.p12
+*.key
+/fuzz/artifacts/
+/fuzz/corpus/
+/fuzz/logs/
+/fuzz/coverage/

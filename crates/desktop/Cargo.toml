@@ -1,0 +1,62 @@
+[package]
+name = "mirelle-desktop"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "Mirelle"
+path = "src/main.rs"
+
+[features]
+# Dedicated synthetic QA build. Never enabled in the distributable.
+lab-trace = ["windows-sys/Win32_System_Diagnostics_Etw"]
+lab-baselines = []
+
+[[example]]
+name = "bare"
+required-features = ["lab-baselines"]
+
+[[example]]
+name = "still"
+required-features = ["lab-baselines"]
+
+[dependencies]
+mirelle-core.workspace = true
+mirelle-broker.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+windows-core.workspace = true
+windows = { workspace = true, features = [
+    "Storage_Search", "Win32_System_WinRT", "Win32_UI_Shell", "Win32_UI_Shell_Common", "Win32_System_Ole",
+    "Win32_System_Com", "Win32_System_Variant", "Win32_System_Com_StructuredStorage",
+    "Win32_System_SystemServices", "Win32_Graphics_Gdi", "Win32_Foundation",
+    "Win32_UI_WindowsAndMessaging", "Win32_UI_Accessibility",
+] }
+windows-sys = { workspace = true, features = [
+    "Win32_Foundation", "Win32_Graphics_Gdi", "Win32_System_Threading",
+    "Win32_System_LibraryLoader", "Win32_UI_Controls", "Win32_UI_HiDpi",
+    "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_Accessibility", "Win32_UI_Shell",
+    "Win32_UI_WindowsAndMessaging", "Win32_Security", "Win32_System_RemoteDesktop",
+    "Win32_System_Registry", "Win32_System_SystemServices", "Win32_System_DataExchange",
+    "Win32_Storage_Packaging_Appx", "Win32_System_Memory", "Win32_UI_Controls_Dialogs", "Win32_Globalization",
+] }
+
+[build-dependencies]
+tiny-skia = "0.12"
+embed-resource = "3.0"
+
+[dev-dependencies]
+png.workspace = true
+
+[target.'cfg(windows)'.dev-dependencies]
+windows-sys = { workspace = true, features = ["Win32_System_ProcessStatus"] }
+
+[package.metadata.cargo-machete]
+# build.rs uses tiny-skia, ../resources.rs calls embed_resource, and
+# #[implement] expands to references to ::windows_core in the COM adapters.
+ignored = ["tiny-skia", "embed-resource", "windows-core"]

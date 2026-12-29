@@ -1,0 +1,83 @@
+MIRELLE   /   WINDOWS 11 x64                                  0.1.0
+===================================================================
+
+This engineering preview is for testing with disposable copies.
+Windows signing, isolation, accessibility and hardware qualification
+are still pending. Follow your Windows security policy. Leave all
+security protections enabled.
+
+START
+
+  1. In File Explorer, right-click the downloaded ZIP. Choose Extract
+     All and use a new local folder on your Windows 11 x64 PC.
+  2. Open that folder and double-click Mirelle.exe (shown as Mirelle
+     if file extensions are hidden). Leave all 19 files together.
+  3. Look for the reader above the taskbar. Click to choose files
+     or right-click to open the menu. To close, select Quit.
+
+The ZIP includes the worker, qpdf and the runtime DLLs. No developer
+tools or separate runtime installation are needed. If a DLL is missing,
+extract the entire original ZIP again. Do not download individual DLLs.
+If Windows blocks this unsigned preview, leave protections on.
+For an installed build, use Mirelle in Start.
+Mirelle reads in the lower-left corner above the taskbar. No account,
+network service or startup task is needed.
+
+MAKE A NINE-PAGE PACKET
+
+  1. Store the sample files outside the application folder, on a
+     local NTFS drive. Use appendix.pdf, report.pdf and cover.pdf.
+  2. Drop them on Mirelle, or use Choose files from the tray menu.
+     Review any skipped items. Choose Merge.
+  3. Move the cover to the top, followed by the report and appendix.
+     Check that the resulting intervals are 1, 2 through 7, 8 through 9.
+  4. Choose a new name on the drive that holds your user profile.
+     Review the destination. Save. If the name is taken, confirm a
+     new one. Use Open folder to find your result, then Done.
+
+MORE TASKS
+
+  * For a single PDF, split after pages 1 and 7 to create three
+    parts in a new folder. Extract 8-9,1,8 to repeat page 8.
+    Confirm repeats explicitly. Extraction is unsafe for redaction.
+  * PDF compression starts with structural changes. The optional
+    lossy setting and JPEG compression can lose detail. Inspect the
+    comparison. Only smaller, approved copies are saved.
+  * Use non-animated 8-bit RGB or RGBA PNGs and ordinary supported
+    JPEGs. Zoom and pan both JPEG views together. Image metadata
+    can include location. Review it before sharing any output.
+  * Mixed selections stay in separate PDF and image groups. Finish
+    one group and return to the other. Use Tab and Shift+Tab to move,
+    Space or Enter to act, and the row buttons to reorder files.
+  * Right-click the reader or the tray icon for settings, hide/show,
+    diagnostics and Quit. Reduced motion keeps all tasks available.
+
+LIMITS AND RECOVERY
+
+Up to 100 rows including repeats, 256 MiB per file, 1 GiB of unique
+inputs, 10,000 PDF pages, 32 megapixels and 16,384 pixels per side.
+Use plain local NTFS files. Make a local copy of a cloud file first.
+Encrypted, signed, interactive, revised or otherwise uncertain PDFs
+are refused. Tagged PDFs can only be compressed. Page operations may
+lose bookmarks and document-level data.
+
+Close any application writing to an input. Refresh if a file changes.
+Cancel stops work until the final save begins. Wait for the result
+before quitting. After a crash, check the destination before retrying.
+If isolation or worker setup fails, check the entire archive was
+extracted and use a supported Windows installation. Never run the
+worker directly or grant the app administrative privileges.
+
+PRIVACY
+
+The app processes copies locally. Private snapshots and candidates
+are temporary and may be recovered for cleanup on the next launch.
+Only settings persist by design. Diagnostics stay in memory unless
+you preview and export a report. Detailed logging is optional for
+the current session. Clear removes the in-app report. Delete any
+exported report yourself when finished.
+
+To remove a portable test build, quit and remove the extracted app
+folder. Its settings live in %LOCALAPPDATA%\Mirelle. For an installed
+package use Settings > Apps > Installed apps. Keep documents, test
+inputs and approved copies outside application and settings folders.

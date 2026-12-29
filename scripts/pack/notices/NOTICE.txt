@@ -1,0 +1,19 @@
+Mirelle uses qpdf by Jay Berkenbilt, Manfred Holger and contributors.
+The unmodified Windows qpdf tools are from the official 12.4.4 msvc64
+distribution. The developer may verify the complete archive at
+https://github.com/qpdf/qpdf/releases/tag/v12.4.4.
+
+This software is based in part on the work of the Independent JPEG Group.
+This product includes software developed by the OpenSSL Project for use
+in the OpenSSL Toolkit. See the accompanying licenses for the terms for
+qpdf and its dependencies, including libjpeg-turbo 3.2.1, OpenSSL 3.5.10
+and zlib 1.4.
+
+The three Microsoft Visual C++ runtime DLLs are unmodified components of
+the official qpdf Windows archive. These Microsoft components are subject
+to Microsoft's terms. They are included for running qpdf. Redistribution
+requires the applicable rights. Check those terms before redistribution.
+https://learn.microsoft.com/cpp/windows/redistributing-visual-cpp-files
+
+The accompanying Rust library notices identify third-party components
+and the compiler's standard library. Names are for attribution only.

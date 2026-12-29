@@ -1,0 +1,115 @@
+{
+  "creation": "libjpeg-turbo cjpeg, Little CMS sRGB, zlib. See README for pinned versions.",
+  "files": {
+    "appendix.pdf": {
+      "expected": {
+        "pages": [
+          8,
+          9
+        ]
+      },
+      "sha256": "8c38cda0ea371ba1b25df33393d649a9a72e2531a3cfc9ce7f44453fc1c1d4cd",
+      "size": 1420
+    },
+    "arrow.jpg": {
+      "expected": {
+        "orientation": 6,
+        "size": [
+          255,
+          151
+        ]
+      },
+      "sha256": "9772bf3a572a72686a5e3290c0e6d86a5e72e8679093bf5a283316ce93ddaf51",
+      "size": 34774
+    },
+    "cover.pdf": {
+      "expected": {
+        "pages": [
+          1
+        ]
+      },
+      "sha256": "094494b3abdf275c70a95f47512945b4664d69cdbf64831ae685f4ea2ef35783",
+      "size": 871
+    },
+    "packet.pdf": {
+      "expected": {
+        "pages": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ]
+      },
+      "sha256": "54897c3215bc865052ac66e2573defd58c52de023bf08ebfbf11372fdfb07b3f",
+      "size": 5246
+    },
+    "progressive.jpg": {
+      "expected": {
+        "orientation": 1,
+        "size": [
+          255,
+          151
+        ]
+      },
+      "sha256": "9509c79c174b1a4fdc6077108bfd49eaf86f89140bde602152f4302c1893e601",
+      "size": 28660
+    },
+    "ramp.png": {
+      "expected": {
+        "adam7": true,
+        "channels": 4,
+        "size": [
+          127,
+          79
+        ]
+      },
+      "sha256": "77425c6d0d85d6db148ed654b5b85e929f579a78c390709e316e5a4020697edf",
+      "size": 40899
+    },
+    "report.pdf": {
+      "expected": {
+        "pages": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      },
+      "sha256": "40f016f04f67d5436f28c1ad8512d7597d682fd7acb35a2d5c80cbdb45fe0e13",
+      "size": 3602
+    },
+    "rgb.png": {
+      "expected": {
+        "adam7": false,
+        "channels": 3,
+        "size": [
+          127,
+          79
+        ]
+      },
+      "sha256": "d328455e9a5af1f3713edbb4dda56d551227bfb8687722be49466821c042d183",
+      "size": 30426
+    },
+    "tiny.jpg": {
+      "expected": {
+        "orientation": 1,
+        "size": [
+          17,
+          13
+        ]
+      },
+      "sha256": "73249af9c630cccf4411b10a8498944646d2910272d3355655d9ef56bd62b0c8",
+      "size": 724
+    }
+  },
+  "generator": "generate.py v1",
+  "rights": "Original synthetic fixtures, CC0-1.0",
+  "seed": 0
+}

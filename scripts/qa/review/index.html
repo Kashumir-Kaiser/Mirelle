@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="color-scheme" content="light">
+<title>Mirelle · Windows preview and test results</title>
+<style>@@styles@@</style>
+</head>
+<body>
+<a class="skip" href="#guide">Skip to preview</a>
+<svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+<symbol id="book" viewBox="0 0 34 32"><path d="M17 27C12 23 6 24 2 24V5Q13 4 17 9Q21 4 32 5V24C28 24 22 23 17 27ZM17 9V27"/><path d="M23 5V15L25.5 13L28 15V5" fill="var(--gold)" stroke="none"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="M12 3v13m-5-5 5 5 5-5M4 17v4h16v-4"/></symbol>
+<symbol id="next" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+<symbol id="spark" viewBox="0 0 30 30"><path d="M15 0C17 12 17 12 30 15C17 17 17 18 15 30C13 18 13 17 0 15C13 12 13 12 15 0Z" stroke="none" fill="currentColor"/></symbol>
+</svg>
+<header id="top">
+  <div class="wrap navbar"><a class="brand" href="#top"><svg aria-hidden="true"><use href="#book"/></svg>Mirelle</a>
+    <nav aria-label="On this page">
+      <a href="#screens">Walkthrough</a><a href="#motion">Gestures</a><a href="#timing">Performance</a><a href="#verification">Tests</a>
+    </nav>
+    <span class="label version">Preview 0.1.0</span>
+  </div>
+</header>
+<noscript><p class="wrap">Open this file in a browser with JavaScript enabled to explore the gallery, frames and test record. All resources are inside this file.</p></noscript>
+<main id="guide">
+  <section class="wrap hero" aria-labelledby="heading">
+    <div class="intro">
+      <p class="eyebrow"><span class="goldrule"></span> Windows 11 &nbsp; / &nbsp; 24H2+ &nbsp; / &nbsp; x64</p>
+      <h1 id="heading">Mirelle<span>.</span></h1>
+      <p class="dek">A desktop reader for <em>PDFs and images.</em></p>
+      <p class="introtext">Drop a stack of files on the open book. Put pages in order, split a packet or compare smaller copies. Everything runs locally, and you choose what to save.</p>
+      <div class="actions">
+        <a class="button mainbtn" href="#screens">Explore the app <svg aria-hidden="true"><use href="#next"/></svg></a>
+        <a class="button" href="@@sample@@" download="Mirelle-samples.zip">Sample files <svg aria-hidden="true"><use href="#down"/></svg></a>
+      </div>
+      <p class="note"><strong>Unsigned engineering preview.</strong> Use the separate Windows ZIP with synthetic files in a test account. Keep Windows security protections on. Native isolation and installation checks remain open.</p>
+    </div>
+    <div class="portrait" aria-hidden="true">
+      <div class="arch">
+        <div class="orbits"></div>
+        <svg class="star s1"><use href="#spark"/></svg><svg class="star s2"><use href="#spark"/></svg>
+        <svg class="star s3"><use href="#spark"/></svg><svg class="star s4"><use href="#spark"/></svg>
+        <div class="ground"></div>
+        <img id="reader" width="384" height="384" alt="">
+      </div>
+      <div class="plate"><span></span><small>The reading pose</small><span></span></div>
+    </div>
+  </section>
+
+  <section id="screens" class="dark">
+    <div class="wrap spacing">
+      <div class="sectionhead">
+        <div><p class="eyebrow">01 &nbsp; / &nbsp; Walkthrough</p><h2>From drop to saved copy</h2></div>
+        <p>These are captures of the Windows controls under Wine, using synthetic rows and previews. This offline guide cannot process files.</p>
+      </div>
+      <div class="gallery">
+        <div class="story">
+          <div class="rail">
+            <span id="counter" class="counter"></span>
+            <button id="previous" class="icon" aria-label="Previous screen"><svg class="flip" aria-hidden="true"><use href="#next"/></svg></button>
+            <button id="forward" class="icon" aria-label="Next screen"><svg aria-hidden="true"><use href="#next"/></svg></button>
+          </div>
+          <label for="screen" class="small">Go to a screen</label>
+          <select id="screen"></select>
+          <div class="caption" aria-live="polite" aria-atomic="true"><h3 id="screen-title"></h3><p id="screen-note"></p></div>
+          <a class="textlink" href="@@examples@@" download="Mirelle-examples.zip"><svg aria-hidden="true"><use href="#down"/></svg> Download nine verified outputs</a>
+          <p class="small muted">The packaged worker produced these examples under Wine. Independent readers checked every page and image.</p>
+        </div>
+        <figure class="stage">
+          <img alt="" id="capture">
+          <button type="button" id="enlarge" class="magnify">Full size &nbsp; ⤢</button>
+        </figure>
+      </div>
+      <details class="instructions">
+        <summary>Try the nine-page packet on Windows</summary>
+        <ol>
+          <li>Extract the entire portable ZIP to a fresh local folder. Extract the sample files separately. Start <strong>Mirelle.exe</strong> as a standard user on Windows 11 24H2 or later.</li>
+          <li>Select <strong>appendix.pdf</strong>, <strong>report.pdf</strong> and <strong>cover.pdf</strong>. Choose Merge. Move the cover first, then the report, then the appendix.</li>
+          <li>Check pages <strong>1</strong>, <strong>2–7</strong> and <strong>8–9</strong>. Save to a new local NTFS name outside the app folder on your profile drive. Use Open folder to find it.</li>
+          <li>Reopen that file, split after <strong>1,7</strong> and check the three parts. Try extracting <strong>8-9,1,8</strong>. Check the repeat before approving. Extraction cannot safely redact a file.</li>
+        </ol>
+      </details>
+    </div>
+  </section>
+  <dialog id="large" aria-labelledby="large-label"><div><strong id="large-label"></strong><button id="shut">Close</button></div><img alt="" id="full"></dialog>
+
+  <section id="motion" class="wrap spacing">
+    <div class="sectionhead">
+      <div><p class="eyebrow">02 &nbsp; / &nbsp; Character</p><h2>Six small gestures</h2></div>
+      <p>Explore all 19 drawings. Each gesture plays once at ten frames per second, then rests. If playback falls behind, it skips expired drawings. You can also step through the gesture by hand.
+        <a class="textlink" id="saved-link" href="#incident" hidden>Inspect the Saved transition <svg aria-hidden="true"><use href="#next"/></svg></a>
+      </p>
+    </div>
+    <div class="viewer">
+      <div class="drawing"><img id="pose" width="384" height="384" alt=""></div>
+      <div class="timeline">
+        <div id="clips" role="group" aria-label="Choose a gesture"></div>
+        <div class="gesturetext" aria-live="polite" aria-atomic="true"><h3 id="pose-title"></h3><p id="pose-desc"></p></div>
+        <div id="track" role="group" aria-label="Select a drawing"></div>
+        <div class="transport">
+          <button id="play" class="mainbtn">Play once</button>
+          <span id="frame" class="small"></span>
+        </div>
+        <label class="check"><input type="checkbox" id="still">Use the reduced-motion pose</label>
+        <p class="small" id="reduction"></p>
+      </div>
+    </div>
+    <details class="investigation" id="incident" hidden>
+      <summary><strong id="retest-title">All 37 affected transitions passed the retest</strong> <span>Saved · 200% scale</span></summary>
+      <div class="incident-grid">
+        <div class="finding">
+          <p class="eyebrow">B06 &nbsp; / &nbsp; Original and corrected playback</p>
+          <h3>How we fixed the broken page turn</h3>
+          <p>The first test recorded 36 unidentified reads during playback and one during warm-up. All fell between the same two drawings. The log contains timestamps and drawing IDs. It cannot recover the original pixels.</p>
+          <p>Repeating the transition exposed black pixels and partial drawings. Mirelle now keeps the outline fixed and updates only the area that changed. On Wine’s X11 driver, she waits for the server to finish reading the previous bitmap before reusing it.</p>
+          <p id="retest-summary" hidden></p>
+          <p id="package-art" hidden></p>
+          <p id="fault-check" hidden></p>
+          <p id="history-note" hidden></p>
+        </div>
+        <div class="readout">
+          <div id="read-mode-control" hidden>
+            <label for="read-mode">Compare the original with</label>
+            <select id="read-mode" aria-controls="read-bars fault-read download-reads">
+              <option value="exact">Latest test · exact colors</option>
+              <option value="early">Earlier test · ±3 per channel</option>
+            </select>
+          </div>
+          <label for="read-number">Original observation</label>
+          <div class="read-controls">
+            <button type="button" id="read-prev" aria-label="Previous failed read">←</button>
+            <select id="read-number"></select>
+            <button type="button" id="read-next" aria-label="Next failed read">→</button>
+          </div>
+          <div aria-live="polite" aria-atomic="true">
+            <p id="bad-time"></p>
+            <div id="read-bars"></div>
+            <p id="fault-read" class="small" hidden></p>
+            <p id="window-read" class="small" hidden></p>
+            <p id="exact-read" class="small" hidden></p>
+            <p id="additional-plays" class="small" hidden></p>
+          </div>
+          <button type="button" id="next-miss" aria-controls="read-number read-bars additional-plays" hidden></button>
+          <p class="small" id="retest-method"></p>
+          <a id="download-reads" class="textlink" download="Mirelle-37-transitions.csv"><span>Download all 37 rows</span> <svg aria-hidden="true"><use href="#down"/></svg></a>
+        </div>
+      </div>
+      <div class="incident-grid comparison" id="result-window" hidden>
+        <div class="finding">
+          <p class="eyebrow">B06 &nbsp; / &nbsp; Saved at 200%</p>
+          <h3>Saved kept focus on Done</h3>
+          <p id="window-summary"></p>
+          <p>A simulated job completion opened the real Saved window. A second reply could not restart the gesture. Done kept keyboard focus until dismissal.</p>
+          <a id="download-window" class="textlink" download="Mirelle-result-window.csv">Download result-window data <svg aria-hidden="true"><use href="#down"/></svg></a>
+        </div>
+        <table>
+          <caption>101 completions per display, including warm-up</caption>
+          <thead><tr><th scope="col">Display</th><th scope="col">Changes</th><th scope="col">Reads</th></tr></thead>
+          <tbody id="window-rows"></tbody>
+        </table>
+      </div>
+      <div class="incident-grid comparison" id="exact-check" hidden>
+        <div class="finding">
+          <p class="eyebrow">B06 &nbsp; / &nbsp; Exact RGB comparison</p>
+          <h3>Can both readers catch a one-level color change?</h3>
+          <p id="exact-summary"></p>
+          <p id="exact-timing"></p>
+          <p>The earlier test allowed three levels of variation per channel. In this separate test, every opaque pixel had to match exactly. We also changed the blue value of one stationary pixel by one level on each affected play.</p>
+          <a id="download-exact" class="textlink" download="Mirelle-exact-color.csv">Download exact results <svg aria-hidden="true"><use href="#down"/></svg></a>
+        </div>
+        <table>
+          <caption>Complete views of planted faults rejected</caption>
+          <thead><tr><th scope="col">Fault and display</th><th scope="col">GDI</th><th scope="col">X11</th></tr></thead>
+          <tbody id="exact-rows"></tbody>
+        </table>
+      </div>
+      <div class="incident-grid comparison" id="exact-scales" hidden>
+        <div class="finding">
+          <p class="eyebrow">B06 &nbsp; / &nbsp; Playback timing</p>
+          <h3>Timing at each display scale</h3>
+          <p>Each row covers 100 plays. Seen shows how many scheduled changes both readers observed before each play ended. The last two columns show each reader’s 95th percentile timing error in milliseconds. The limit is 35 ms.</p>
+          <div class="point-choices">
+            <label for="exact-path">Display</label>
+            <select id="exact-path">
+              <option value="shared">Shared memory</option>
+              <option value="copied">Copied pixels</option>
+            </select>
+            <label for="exact-clip">Gesture</label>
+            <select id="exact-clip">
+              <option>Saved</option>
+              <option>Turn</option>
+              <option>Look</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <table>
+            <caption id="scale-caption">Timing by scale</caption>
+            <thead><tr><th scope="col">Scale</th><th scope="col">Seen</th><th scope="col">GDI</th><th scope="col">X11</th></tr></thead>
+            <tbody id="scale-rows"></tbody>
+          </table>
+          <p class="small" role="status" id="scale-note"></p>
+        </div>
+      </div>
+      <div class="incident-grid comparison" id="renderer-controls" hidden>
+        <div class="finding">
+          <p class="eyebrow">B06 &nbsp; / &nbsp; Multicore test</p>
+          <h3>What happens if we turn off one fix?</h3>
+          <p id="renderer-summary"></p>
+          <div class="point-choices">
+            <label for="renderer-path">Display</label>
+            <select id="renderer-path">
+              <option value="shared">Shared memory</option>
+              <option value="copied">Copied pixels</option>
+            </select>
+          </div>
+          <a id="download-renderer" class="textlink" download="Mirelle-renderer-controls.csv">Download all eight runs <svg aria-hidden="true"><use href="#down"/></svg></a>
+        </div>
+        <div>
+          <table>
+            <caption id="renderer-caption">Faulty readings / all readings</caption>
+            <thead><tr><th scope="col">Setting</th><th scope="col">GDI</th><th scope="col">X11</th></tr></thead>
+            <tbody id="renderer-rows"></tbody>
+          </table>
+          <p class="small" role="status" id="renderer-note"></p>
+        </div>
+      </div>
+      <div class="incident-grid comparison" id="stress" hidden>
+        <div class="finding">
+          <p class="eyebrow">B06 &nbsp; / &nbsp; Earlier repeat test</p>
+          <h3 id="stress-title">Testing the fix</h3>
+          <p id="stress-note"></p>
+          <p>The two readers can see the same failure. Count each column separately. This test covers Wine on a virtual display. Native Windows still needs a display test.</p>
+        </div>
+        <table>
+          <caption>Unidentified reads / total reads</caption>
+          <thead><tr><th scope="col">Wait for reply</th><th scope="col">GDI</th><th scope="col">X11</th></tr></thead>
+          <tbody id="stress-rows"></tbody>
+        </table>
+      </div>
+      <div class="incident-grid comparison" id="redraw" hidden>
+        <div class="finding">
+          <p class="eyebrow">B06 &nbsp; / &nbsp; Copied display</p>
+          <h3 id="redraw-title">Checking the redraw area</h3>
+          <p id="redraw-note"></p>
+          <p>A full drawing can travel in several pieces. The app now sends just the area that changed, so the X server can update it in a single request.</p>
+        </div>
+        <table>
+          <caption>Unidentified reads / total reads</caption>
+          <thead><tr><th scope="col">Area sent</th><th scope="col">GDI</th><th scope="col">X11</th></tr></thead>
+          <tbody id="redraw-rows"></tbody>
+        </table>
+      </div>
+      <div class="incident-grid comparison" id="point-maps" hidden>
+        <div class="finding">
+          <p class="eyebrow">B06 &nbsp; / &nbsp; Controlled reproduction</p>
+          <h3>Where the drawings broke</h3>
+          <p>These tests switch off one fix at a time. Compare a fault map with the two drawings sent to the display. The map colors show which drawing matched each point. The original 37 reads had no point maps.</p>
+          <p id="points-verdict"></p>
+          <div class="point-choices">
+            <label for="point-path">Test condition</label>
+            <select id="point-path">
+              <option value="shared">No display wait · shared memory</option>
+              <option value="copied">Full redraw · copied display</option>
+            </select>
+            <label for="point-read">Failed reading</label>
+            <select id="point-read" aria-controls="point-result"></select>
+          </div>
+        </div>
+        <div class="readout point-display" id="point-result">
+          <div id="point-modes" role="group" aria-label="Compare the same area of the page">
+            <button type="button" aria-pressed="true">Fault map</button>
+            <button type="button" aria-pressed="false">Drawing 11</button>
+            <button type="button" aria-pressed="false">Drawing 12</button>
+          </div>
+          <div class="point-views">
+            <figure>
+              <div class="point-image"><canvas id="point-whole" width="384" height="384" aria-hidden="true"></canvas><span id="point-box"></span></div>
+              <figcaption id="point-caption">All opaque points</figcaption>
+            </figure>
+            <figure>
+              <div class="point-image"><canvas id="point-detail" aria-hidden="true"></canvas></div>
+              <figcaption>Book detail</figcaption>
+            </figure>
+          </div>
+          <p id="point-reference" class="small" aria-live="polite" hidden></p>
+          <div id="point-fault" aria-live="polite" aria-atomic="true">
+            <p class="small" id="point-interval"></p>
+            <dl id="point-key"></dl>
+            <p class="small" id="point-description"></p>
+          </div>
+        </div>
+      </div>
+    </details>
+  </section>
+  <section id="timing" class="tinted">
+    <div class="wrap spacing">
+      <div class="sectionhead">
+        <div><p class="eyebrow">03 &nbsp; / &nbsp; Benchmarks</p><h2>Time to finish</h2></div>
+        <p>Compare the slowest session’s 95th percentile with the marked target. One row shows the maximum stall. Select a row for individual sessions. Shorter bars are faster.</p>
+      </div>
+      <div class="rail mode" id="modes" role="group" aria-label="Measurement type"></div>
+      <div id="plot" aria-live="polite"></div>
+      <div class="plottext"><p id="method"></p><p>Shared cloud hardware and a virtual display limit these comparisons. Native Windows timing, memory, power and display presentation still require measurement.</p></div>
+    </div>
+  </section>
+  <section id="verification" class="wrap spacing">
+    <div class="sectionhead">
+      <div><p class="eyebrow">04 &nbsp; / &nbsp; Verification</p><h2>The test record</h2></div>
+      <p>Every planned case has an observation. A pass covers the stated environment only. Hardware, Windows accessibility and trusted deployment remain release requirements.</p>
+    </div>
+    <div id="filters" role="group" aria-label="Filter by status"></div>
+    <div class="find">
+      <label>Search the record<input id="search" type="search" placeholder="Case, feature or keyword"></label>
+      <label>Area<select id="area"><option value="">All areas</option></select></label>
+      <button id="clear" class="button">Reset</button>
+    </div>
+    <div class="rail resultbar"><span role="status" id="found"></span><a class="textlink" href="@@csv@@" download="Mirelle-0.1.0-cases.csv"><svg aria-hidden="true"><use href="#down"/></svg>All cases as CSV</a></div>
+    <div id="cases"></div>
+    <div id="paging" class="rail"><button id="prior">Previous</button><span id="page"></span><button id="more">Next</button></div>
+    <details class="meaning"><summary>How to read the results</summary>
+      <p><strong>Pass</strong> means the defined software case succeeded in the recorded environment. <strong>In progress</strong> marks partial coverage. <strong>Blocked</strong> identifies a missing prerequisite. <strong>Fail</strong> means an observed miss. Check a case for its test, expected outcome and evidence.</p>
+      <p>Deployment procedures N01, N02, N03 and N16 are summarized here. Full steps, benchmark methods, constraints and limitations are in the source kit under <code>docs/</code>.</p>
+    </details>
+  </section>
+</main>
+<footer class="dark"><div class="wrap"><a class="brand" href="#top"><svg aria-hidden="true"><use href="#book"/></svg>Mirelle</a>
+  <div><strong>Windows preview · 0.1.0</strong><p>SHA-256 of the matching portable ZIP</p><code>@@hash@@</code></div>
+  <a class="textlink" href="#top">Back to top ↑</a></div></footer>
+<script type="application/json" id="data">@@data@@</script>
+<script>@@script@@</script>
+</body></html>
