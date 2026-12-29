@@ -2,7 +2,18 @@
 
 [Feature guide](features.md) · [Build instructions](engineering.md) · [Measurements](benchmarks.md) · [Acceptance baseline](plan/README.md) · [Install rehearsal](plan/installation.md)
 
-**Release remains blocked.** This record covers the 0.1.0 engineering build on Debian 13 x86-64, the Windows GNU build under Wine 10 and portable verification tools. It identifies the evidence for all 117 planned cases. The signed MSVC package, installed AppContainer boundary, physical Windows desktop, assistive technology and battery trials remain separate. Never rely on a successful simulation for a native security decision.
+## 0.1.1 portable import regression
+
+The published 0.1.0 ZIP reproduced ISOLATION during PDF import on Windows Server 2025. The [0.1.1 Windows run](https://github.com/Kashumir-Kaiser/Mirelle/actions/runs/52438834918) used the release ZIP with SHA-256 `e5d9cf88e02ad24e689c3adb52cfc94ae5f772ecf24dd7ca5d9517d3e647d9c6`. To repeat the UI test, use a fresh disposable Windows profile and run `./scripts/qa/portable-import.ps1 -Zip .\Mirelle-0.1.1-win64.zip` in PowerShell 7 from the repository root.
+
+- The packaged desktop added cover.pdf under a filename containing spaces and parentheses, then added report.pdf. All seven saved pages matched the originals in order using PyMuPDF text, boxes, rotation, image dimensions and rendered hashes.
+- The same session optimized ramp.png from 40,899 to 1,510 bytes. All 127 × 79 RGBA pixels matched. Original hashes remained unchanged.
+- [Six native broker checks](https://github.com/Kashumir-Kaiser/Mirelle/actions/runs/52438305199) covered isolation and NTFS publication, including alternate streams, hard links and permissions on 100 files after a name collision. These ran separately from the desktop ZIP.
+- Wine 10 reached SANDBOX_UNAVAILABLE on a local PDF. It cannot provide AppContainer. There is no unprotected fallback.
+
+## Historical 0.1.0 results
+
+**Full production qualification remains blocked.** This record covers the 0.1.0 engineering build on Debian 13 x86-64, the Windows GNU build under Wine 10 and portable verification tools. It identifies the evidence for all 117 planned cases. The signed MSVC package, installed AppContainer boundary, physical Windows desktop, assistive technology and battery trials remain separate. Never rely on a successful simulation for a native security decision.
 
 ## Reading the result
 

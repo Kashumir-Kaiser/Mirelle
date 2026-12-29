@@ -1,5 +1,5 @@
 //! Explicit user + SYSTEM ACLs on cache directories. Parser grants are restricted
-//! to one random, non-persistent AppContainer SID per invocation.
+//! to one random, temporary AppContainer profile per invocation.
 use super::{os_error, wide};
 use mirelle_core::{Code, Result};
 use std::{
@@ -302,7 +302,22 @@ impl Destination {
         Ok(Self(child))
     }
     pub(super) fn apply(&self, file: &File) -> Result<()> {
-        apply_handle(file, self.0)
+        // Propagate the destination ACL to existing staged children first.
+        // SetSecurityInfo strips the INHERITED_ACE bits on the protected
+        // root. Apply the complete descriptor to retain their provenance.
+        apply_handle(file, self.0)?;
+        let flags = SE_DACL_AUTO_INHERITED | SE_DACL_AUTO_INHERIT_REQ | SE_DACL_PROTECTED;
+        // SAFETY: we own the child descriptor and the handle has WRITE_DAC.
+        unsafe {
+            if SetSecurityDescriptorControl(self.0, flags, flags) == 0
+                || SetKernelObjectSecurity(file.as_raw_handle(), DACL_SECURITY_INFORMATION, self.0)
+                    == 0
+            {
+                reset_private(file)?;
+                return Err(Code::Access);
+            }
+        }
+        Ok(())
     }
 }
 impl Drop for Destination {
@@ -354,7 +369,11 @@ fn access_text(path: &Path) -> Result<String> {
         if !(1..=1048576).contains(&length) {
             return Err(Code::Isolation);
         }
-        let data = std::slice::from_raw_parts(encoded, length as usize);
+        let mut n = 0;
+        while n < length as usize && *encoded.add(n) != 0 {
+            n += 1;
+        }
+        let data = std::slice::from_raw_parts(encoded, n);
         String::from_utf16(data).map_err(|_| Code::Isolation)
     }
 }

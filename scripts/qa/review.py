@@ -1,4 +1,4 @@
-"""Build an offline review of a measured 0.1.0 preview using only QA artifacts.
+"""Build an offline review of a measured 0.1.1 preview using only QA artifacts.
 
 No executable is embedded. Use only captures from the supplied synthetic tests.
 """
@@ -65,7 +65,7 @@ def sample_results(folder, candidate):
             entry.external_attr = 0o100644 << 16
             z.writestr(entry, contents, compress_type=ZIP_DEFLATED)
         add("Read me.txt", (
-            "Mirelle preview 0.1.0   /   Synthetic Windows worker results\r\n\r\n"
+            "Mirelle preview 0.1.1   /   Synthetic Windows worker results\r\n\r\n"
             "Start with Results/packet.pdf. Compare the cover, report and appendix with the supplied inputs. "
             "Check pages 1, 8 and 9 in packet-extract.pdf. The repeated extraction is 8, 9, 1, 8. "
             "The three split files contain 1, 6 and 2 pages.\r\n\r\n"
@@ -237,7 +237,7 @@ def build(options):
     content = re.sub(r"@@([a-z]+)@@", lambda m: values[m[1]], template)
     options.out.mkdir(parents=True, exist_ok=True)
     (options.out / "Mirelle-examples.zip").write_bytes(example_bytes)
-    (options.out / "Mirelle-0.1.0-review.html").write_text(content, encoding="utf-8", newline="\n")
+    (options.out / "Mirelle-0.1.1-review.html").write_text(content, encoding="utf-8", newline="\n")
     print(f"Offline guide ready. {len(tests)} cases, {len(poses)} gestures, {len(gallery)} screens. ZIP digest {candidate}")
 
 

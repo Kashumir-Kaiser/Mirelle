@@ -180,8 +180,8 @@ def check_point_maps(page, data, shot):
 def guide(folder, packages, out, browser, axe):
     if not __debug__:
         raise RuntimeError("Enable assertions")
-    source = folder / "Mirelle-0.1.0-review.html"
-    zip_hash = hashlib.sha256((packages / "Mirelle-0.1.0-win64.zip").read_bytes()).hexdigest()
+    source = folder / "Mirelle-0.1.1-review.html"
+    zip_hash = hashlib.sha256((packages / "Mirelle-0.1.1-win64.zip").read_bytes()).hexdigest()
     page = browser.new_page(viewport={"width": 1380, "height": 880}, accept_downloads=True, offline=True)
     issues, checks = [], {}
     out.mkdir(exist_ok=False, parents=True)
@@ -306,8 +306,8 @@ def guide(folder, packages, out, browser, axe):
         assert artwork["package_sha256"] == zip_hash
         assert artwork["frames"] == 19 and artwork["frame_bytes"] == 384 * 384 * 4
         expect(field("#package-art")).to_contain_text("All 19 drawings")
-        with ZipFile(packages / "Mirelle-0.1.0-win64.zip") as archive:
-            reader = archive.read("Mirelle-0.1.0-win64/Mirelle.exe")
+        with ZipFile(packages / "Mirelle-0.1.1-win64.zip") as archive:
+            reader = archive.read("Mirelle-0.1.1-win64/Mirelle.exe")
         assert hashlib.sha256(reader).hexdigest() == artwork["reader_sha256"]
         for section in ("strips", "index"):
             block = artwork[section]
@@ -681,7 +681,7 @@ def guide(folder, packages, out, browser, axe):
     audit("filtered")
     click("#clear")
     for selector in ["[download='Mirelle-samples.zip']", "[download='Mirelle-examples.zip']",
-                     "[download='Mirelle-0.1.0-cases.csv']"]:
+                     "[download='Mirelle-0.1.1-cases.csv']"]:
         with page.expect_download() as action:
             click(selector)
         path = action.value.path()

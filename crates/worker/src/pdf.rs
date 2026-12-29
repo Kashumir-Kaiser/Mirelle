@@ -32,6 +32,26 @@ fn tool() -> Result<PathBuf> {
     Ok("qpdf".into())
 }
 
+// AppContainer denies access to the NUL device used by Stdio::null.
+// Anonymous pipes keep all three streams private to the worker and qpdf.
+#[cfg(windows)]
+fn capture() -> Result<(std::fs::File, Stdio)> {
+    use std::os::windows::io::FromRawHandle;
+    use windows_sys::Win32::System::Pipes::CreatePipe;
+    let mut reader = std::ptr::null_mut();
+    let mut writer = std::ptr::null_mut();
+    // SAFETY: on success CreatePipe returns two distinct owned handles.
+    unsafe {
+        if CreatePipe(&mut reader, &mut writer, std::ptr::null(), 0) == 0 {
+            return Err(Code::Worker);
+        }
+        Ok((
+            std::fs::File::from_raw_handle(reader),
+            Stdio::from(std::fs::File::from_raw_handle(writer)),
+        ))
+    }
+}
+
 fn run(args: &[&str], limit: usize) -> Result<(i32, Vec<u8>)> {
     let exe = tool()?;
     // All generated arguments are ASCII without spaces, quotes or trailing slashes.
@@ -44,19 +64,31 @@ fn run(args: &[&str], limit: usize) -> Result<(i32, Vec<u8>)> {
         use std::os::windows::process::CommandExt;
         process.creation_flags(0x0800_0000); // CREATE_NO_WINDOW
     }
-    let mut child = process
-        .args(args)
+    #[cfg(windows)]
+    let (output, errors) = {
+        let (input, eof) = capture()?;
+        drop(eof);
+        let (output, sink) = capture()?;
+        let (errors, diagnostics) = capture()?;
+        process.stdin(input).stdout(sink).stderr(diagnostics);
+        (output, errors)
+    };
+    #[cfg(not(windows))]
+    process
         .stdin(Stdio::null())
         .stderr(Stdio::null())
-        .stdout(Stdio::piped())
-        .spawn()
-        .map_err(|_| Code::Worker)?;
+        .stdout(Stdio::piped());
+    let mut child = process.args(args).spawn().map_err(|_| Code::Worker)?;
     let mut bytes = Vec::new();
-    let mut stdout = child
-        .stdout
-        .take()
-        .ok_or(Code::Worker)?
-        .take((limit + 1) as u64);
+    // Release the parent copies of the writers before waiting for EOF.
+    drop(process);
+    #[cfg(windows)]
+    let drain = std::thread::Builder::new()
+        .spawn(move || std::io::copy(&mut { errors }, &mut std::io::sink()))
+        .map_err(|_| Code::Worker)?;
+    #[cfg(not(windows))]
+    let output = child.stdout.take().ok_or(Code::Worker)?;
+    let mut stdout = output.take((limit + 1) as u64);
     let read = stdout.read_to_end(&mut bytes);
     drop(stdout);
     if read.is_err() || bytes.len() > limit {
@@ -65,6 +97,8 @@ fn run(args: &[&str], limit: usize) -> Result<(i32, Vec<u8>)> {
         return Err(Code::Limit);
     }
     let status = child.wait().map_err(|_| Code::Worker)?;
+    #[cfg(windows)]
+    drain.join().map_err(|_| Code::Worker)??;
     Ok((status.code().ok_or(Code::Worker)?, bytes))
 }
 

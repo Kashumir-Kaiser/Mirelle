@@ -5,7 +5,7 @@
 param([switch]$InventoryOnly)
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
-$tree = Join-Path $PSScriptRoot 'Mirelle-0.1.0-win64'
+$tree = Join-Path $PSScriptRoot 'Mirelle-0.1.1-win64'
 $inputs = Join-Path $PSScriptRoot 'Inputs'
 function Assert-MirellePortableInventory {
     $expected = @(Get-Content -LiteralPath (Join-Path $PSScriptRoot 'inventory.json') -Raw | ConvertFrom-Json)

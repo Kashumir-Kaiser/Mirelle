@@ -22,7 +22,7 @@ from wine import SERVER_ARGS, VISIBLE_SEARCH, check_exit, get, ui, wait_window
 DETAIL, LOG, EXPORT, CLEAR, KEEP, MAIN = 148, 149, 150, 151, 133, 105
 SAVE = "Choose a new name"
 READER = "Mirelle · Choose files"
-HEADER = dict(v=1, build="0.1.0", detailed=False, dropped=0)
+HEADER = dict(v=1, build="0.1.1", detailed=False, dropped=0)
 FAULT = dict(v=1, seq=1, attempt=0, event="shell.fault", op="none", result="error",
              code="PREFS", elapsed="na")
 CANARY = "QA-private-4189"

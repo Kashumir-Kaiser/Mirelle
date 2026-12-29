@@ -11,7 +11,7 @@ from check import check
 
 GUIDE = """Mirelle portable compatibility check
 
-For normal use, open the Mirelle-0.1.0-win64 folder and start Mirelle.exe.
+For normal use, open the Mirelle-0.1.1-win64 folder and start Mirelle.exe.
 Read the safety guidance in Read me.txt. Use disposable test files only.
 
 For QA on a new Windows 11 x64 24H2 or newer test desktop

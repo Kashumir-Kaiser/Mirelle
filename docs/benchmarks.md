@@ -1,5 +1,7 @@
 # Mirelle 0.1.0 measurements
 
+These measurements predate 0.1.1. Wine startup and direct worker timings do not measure the Windows AppContainer import path.
+
 [Preview](../README.md) · [All 117 checks](verification.md) · [Original thresholds](plan/benchmarks.md) · [Reproduce a run](engineering.md)
 
 **Unsigned preview.** The portable check uses Wine 10 for the desktop and Windows worker. The timed file workloads use Linux. Windows 11 hardware, installation, process isolation and standby behavior still require native validation.

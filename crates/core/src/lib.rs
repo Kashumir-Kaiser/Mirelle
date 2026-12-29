@@ -62,7 +62,7 @@ codes! {
     PdfWarning: "PDF_WARNING" => "The PDF needs repair. Try exporting a fresh copy.",
     Codec: "CODEC_FAILED" => "I couldn’t process this file. Try another copy.",
     Invalid: "INVALID_OUTPUT" => "I couldn’t verify the result. No copy was saved.",
-    Isolation: "ISOLATION" => "Couldn’t start a protected worker. Repair the installation and try again.",
+    Isolation: "ISOLATION" => "Windows couldn’t start the protected worker. Check application restrictions and try again.",
     Protocol: "PROTOCOL" => "Unexpected worker response. Try again or repair the installation.",
     Worker: "WORKER_EXIT" => "The worker stopped. Try a smaller file or repair the installation.",
     Timeout: "TIMEOUT" => "Processing took too long. Try a smaller selection.",
@@ -83,6 +83,7 @@ codes! {
     Range: "RANGE" => "Enter page numbers or ascending ranges, for example 1, 3-5.",
     Cut: "CUT" => "Use a different cut after a page before the last page.",
     Quality: "QUALITY" => "Enter a JPEG quality from 1 to 100.",
+    NoSandbox: "SANDBOX_UNAVAILABLE" => "Wine cannot provide the Windows AppContainer required to process files. Open Mirelle on Windows 11.",
     StreamCheck: "STREAM_CHECK" => "This system cannot check file streams. Use a local NTFS drive on Windows 11.",
 }
 

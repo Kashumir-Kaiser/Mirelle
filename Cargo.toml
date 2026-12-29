@@ -3,14 +3,14 @@ members = ["crates/core", "crates/wire", "crates/broker", "crates/worker", "crat
 resolver = "3"
 
 [workspace.package]
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 rust-version = "1.101"
 publish = false
 
 [workspace.metadata.mirelle]
 # Windows requires a nonzero major. Keep this monotonic independently of SemVer.
-msix-version = "1.0.1.0"
+msix-version = "1.0.2.0"
 
 [workspace.dependencies]
 mirelle-core = { path = "crates/core" }

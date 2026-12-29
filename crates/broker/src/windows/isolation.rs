@@ -21,6 +21,7 @@ use windows_sys::Win32::{
 
 struct Container(PSID);
 impl Container {
+    #[cfg(test)]
     fn derive(root: &Path) -> Result<Self> {
         let nonce = root
             .file_name()
@@ -28,8 +29,7 @@ impl Container {
             .ok_or(Code::Isolation)?;
         let name = wide(format!("Mirelle.Task.{nonce}"));
         let mut sid = null_mut();
-        // SAFETY: userenv returns a fresh SID. Deriving it without creating a
-        // persistent profile avoids an orphaned user data directory on crash.
+        // SAFETY: derive an independent SID for the ACL assertions.
         if unsafe { DeriveAppContainerSidFromAppContainerName(name.as_ptr(), &mut sid) } != 0
             || sid.is_null()
         {
@@ -44,6 +44,73 @@ impl Drop for Container {
         unsafe {
             FreeSid(self.0);
         }
+    }
+}
+
+// Owning the SID alone does not provision the profile required by CreateProcessW.
+struct Profile {
+    name: Vec<u16>,
+    sid: Container,
+}
+impl Profile {
+    fn create(root: &Path) -> Result<Self> {
+        use windows_sys::Win32::System::LibraryLoader::{GetModuleHandleW, GetProcAddress};
+        // Wine exports aborting stubs for AppContainer. Never fall back to
+        // running an untrusted file parser with the desktop user's token.
+        unsafe {
+            let module = GetModuleHandleW(wide("ntdll.dll").as_ptr());
+            if !module.is_null()
+                && GetProcAddress(module, c"wine_get_version".as_ptr().cast()).is_some()
+            {
+                return Err(Code::NoSandbox);
+            }
+        }
+        let nonce = root
+            .file_name()
+            .and_then(|s| s.to_str())
+            .ok_or(Code::Isolation)?;
+        let name = wide(format!("Mirelle.Task.{nonce}"));
+        let mut sid = null_mut();
+        // SAFETY: terminated strings live through the call. Request zero
+        // capabilities. Never adopt or delete an already existing profile.
+        if unsafe {
+            CreateAppContainerProfile(
+                name.as_ptr(),
+                name.as_ptr(),
+                name.as_ptr(),
+                null(),
+                0,
+                &mut sid,
+            )
+        } != 0
+        {
+            return Err(Code::Isolation);
+        }
+        if sid.is_null() {
+            unsafe {
+                DeleteAppContainerProfile(name.as_ptr());
+            }
+            return Err(Code::Isolation);
+        }
+        Ok(Self {
+            name,
+            sid: Container(sid),
+        })
+    }
+    fn remove(&mut self) -> Result<()> {
+        if !self.name.is_empty() {
+            // SAFETY: only a successful creation can populate this name.
+            if unsafe { DeleteAppContainerProfile(self.name.as_ptr()) } != 0 {
+                return Err(Code::Cleanup);
+            }
+            self.name.clear();
+        }
+        Ok(())
+    }
+}
+impl Drop for Profile {
+    fn drop(&mut self) {
+        let _ = self.remove();
     }
 }
 
@@ -131,12 +198,22 @@ fn verify_token(process: HANDLE, job: HANDLE, sid: PSID) -> Result<()> {
 }
 
 fn environment(cwd: &Path) -> Result<Vec<u16>> {
-    let windows = std::env::var_os("SystemRoot").ok_or(Code::Isolation)?;
+    // Windows constructs the lowbox environment from these profile roots.
+    // Pass only known system paths, never the desktop's full environment.
+    let required = |key| {
+        std::env::var_os(key)
+            .map(PathBuf::from)
+            .filter(|v| v.is_absolute())
+            .ok_or(Code::Isolation)
+    };
     let mut block = Vec::new();
     for (key, val) in [
-        ("SystemRoot", PathBuf::from(windows)),
+        ("APPDATA", required("APPDATA")?),
+        ("LOCALAPPDATA", required("LOCALAPPDATA")?),
+        ("SystemRoot", required("SystemRoot")?),
         ("TEMP", cwd.join("out")),
         ("TMP", cwd.join("out")),
+        ("USERPROFILE", required("USERPROFILE")?),
     ] {
         block.extend(key.encode_utf16());
         block.push(61);
@@ -267,9 +344,10 @@ fn monitor(
             match WaitForSingleObject(process.as_raw_handle(), 20) {
                 WAIT_OBJECT_0 => {
                     let mut exit = 0;
-                    return if GetExitCodeProcess(process.as_raw_handle(), &mut exit) != 0
-                        && exit == 0
-                    {
+                    let read = GetExitCodeProcess(process.as_raw_handle(), &mut exit);
+                    #[cfg(test)]
+                    eprintln!("test worker exit: {exit}");
+                    return if read != 0 && exit == 0 {
                         Ok(())
                     } else {
                         Err(Code::Worker)
@@ -293,8 +371,13 @@ fn run(
     let job = job_object()?;
     let result = start(exe, cwd, &job, sid)
         .and_then(|process| monitor(&process, cwd, budget, limit, max_output));
-    let leftovers = active(&job)?;
-    if leftovers != 0 {
+    // A process handle can signal before the job accounts for its exit.
+    // Keep all grants scoped to the job until it is actually empty.
+    let drain = Clock::start();
+    while result.is_ok() && active(&job)? != 0 && drain.elapsed() < Duration::from_millis(100) {
+        std::thread::sleep(Duration::from_millis(2));
+    }
+    if active(&job)? != 0 {
         // SAFETY: the job was created by this invocation and contains only its tree.
         unsafe {
             TerminateJobObject(job.as_raw_handle(), 1);
@@ -357,10 +440,13 @@ pub(crate) fn launch(
     max_output: u64,
 ) -> Result<()> {
     let (exe, with_tools) = executable(exe, cwd)?;
-    let container = Container::derive(cwd)?;
-    permissions::with_grant(cwd, container.0, with_tools, || {
-        run(&exe, cwd, container.0, budget, limit, max_output)
-    })
+    let mut profile = Profile::create(cwd)?;
+    let sid = profile.sid.0;
+    let result = permissions::with_grant(cwd, sid, with_tools, || {
+        run(&exe, cwd, sid, budget, limit, max_output)
+    });
+    profile.remove()?;
+    result
 }
 
 #[cfg(test)]

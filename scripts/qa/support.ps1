@@ -6,7 +6,7 @@ using namespace System.Windows.Automation
 function Assert-MirellePreview {
     param([string]$Preview, [ValidateSet('Empty','Enabled','Detailed','Codes','ClearedCodes')][string]$State)
     $detail = if ($State -in 'Enabled','Detailed','ClearedCodes') { 'true' } else { 'false' }
-    $header = '{"v":1,"build":"0.1.0","detailed":' + $detail + ',"dropped":0}'
+    $header = '{"v":1,"build":"0.1.1","detailed":' + $detail + ',"dropped":0}'
     $code = '{"code":"CODEC_FAILED","count":1}'
     $start = $header + "`n"
     if ($State -in 'Detailed','Codes','ClearedCodes') { $start += $code + "`n" }

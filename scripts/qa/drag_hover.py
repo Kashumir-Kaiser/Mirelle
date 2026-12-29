@@ -123,7 +123,7 @@ def trial(folder, dist, references, dpi, transport, plays, delayed=False):
            os.getenv("MIRELLE_DISPOSABLE_DESKTOP") == "1" and os.getenv("MIRELLE_X11_OBSERVER") == "1",
            "A new temporary Wine prefix and a new X server are required")
     tools = prefix.parent
-    package = dist / "Mirelle-0.1.0-win64.zip"
+    package = dist / "Mirelle-0.1.1-win64.zip"
     with ZipFile(package) as kit:
         kit.extractall(tools / "Private app")
     exe, = (tools / "Private app").glob("*/Mirelle.exe")

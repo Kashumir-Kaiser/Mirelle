@@ -1,4 +1,4 @@
-# Mirelle 0.1.0 engineering guide
+# Mirelle 0.1.1 engineering guide
 
 [Project](../README.md) · [Features](features.md) · [Tests](verification.md) · [Measurements](benchmarks.md) · [Release plan](plan/installation.md) · [Processing contract](plan/processing.md)
 
@@ -25,7 +25,8 @@ This preview contains the five Rust crates, generated motion assets, portable pa
 - For JPEG files of at least 1 MP, the [version 2 preview protocol](../crates/wire/src/detail.rs) can return a center region with a fit of up to 512 pixels on its longer side. Its edge is three times that side, clamped to 384–704 pixels and clipped to the image. On a single JPEG the [validator](../crates/worker/src/image/mod.rs) independently reopens both files, checks metadata and fully decodes both before returning this first comparison. A partial crop cannot satisfy validation. An exact request can reuse those pixels once. The [broker](../crates/broker/src/review/preview.rs) rechecks the files even on a hit and discards mismatched pixels. Retain at most one unscaled region, with the displayed and retained pixels together limited to 8 MiB.
 - For a 4–16 MP JPEG up to 8,192 pixels per side with both inputs at most 16 MiB each, the fit worker can also keep decoded rows in its private temporary folder. These use six bytes per pixel across both images (72 MB at 12 MP, up to 96 MB), in addition to the two staged inputs and the fit response. The [broker](../crates/broker/src/review/preview/rows.rs) checks free space for the indexed response and an extra 128 MiB above the normal reserve. Otherwise it uses regional decoding. It hashes 32-row blocks after the worker exits. Each jump outside the retained tile rechecks both files and verifies the needed blocks before sending only the requested columns from those blocks to a fresh worker. Changing the selected row, a failed preview, approval or closing the review releases the scratch folder. Temporary files are unencrypted. Deletion is not secure erasure.
 - A job uses a capped active-time budget, per-invocation timeout and a 256 MiB free-space reserve. The Windows broker requires local NTFS and a destination on the same volume as staging. It rejects reparse and protected locations. A change in source, directory, approval or candidate can invalidate a save. A collision returns to the user. Publication does not promise durability through a storage-device or power failure.
-- The [Windows launcher](../crates/broker/src/windows/isolation.rs) requests a distinct AppContainer SID with empty capabilities and a Job Object with a 768 MiB commit cap, two active processes and kill-on-close. It creates the process suspended and checks the token and job before resuming it. [ACL setup](../crates/broker/src/windows/permissions.rs) scopes worker access to that invocation. The portable build copies its runtime into the job tree so installation folders need no grants. Failed isolation stops work. Prove effective access on Windows with the separate test probe before release.
+- The [Windows launcher](../crates/broker/src/windows/isolation.rs) creates a temporary AppContainer profile with empty capabilities and a Job Object with a 768 MiB commit cap, two active processes and kill-on-close. It creates the process suspended and checks the token and job before resuming it. [ACL setup](../crates/broker/src/windows/permissions.rs) scopes worker access to that invocation. The portable build copies its runtime into the job tree so installation folders need no grants. The broker passes the Windows profile paths needed for process creation and redirects qpdf through anonymous pipes. It waits for job accounting to settle and removes the profile after use. A forced broker exit can leave a profile behind. Failed isolation stops work. Wine lacks the required sandbox.
+- When the OS explicitly rejects stream enumeration as unsupported, the same open handle must report persistent ACLs and no named-stream support. A failed capability query or possible named streams still blocks processing. Prove effective access on Windows with the separate test probe before release.
 - The [Linux adapter](../crates/broker/src/unix.rs) uses process groups, resource limits and exclusive rename for tests. It has no Windows access-token semantics. The Wine codec test invokes the worker directly on trusted fixtures. Neither lane qualifies Windows security.
 
 ### Interface and motion
@@ -76,7 +77,7 @@ For a disconnected rebuild, stage the complete Cargo cache and the official [qpd
 
 | Output under dist | Use |
 | --- | --- |
-| Mirelle-0.1.0-win64.zip | Complete unsigned portable test tree. Keep its files together. Use a fresh folder without other DLLs or executables. |
+| Mirelle-0.1.1-win64.zip | Complete unsigned portable test tree. Keep its files together. Use a fresh folder without other DLLs or executables. |
 | Mirelle-samples.zip | Separate nine-input CC0 kit with SHA-256 manifest. |
 | layout | MSIX input directory with manifest, logos, executable files and notices. Treat the entire directory as a build output. |
 | pack-…/Mirelle.msix | Created on Windows by the packaging script. Requires trusted signing, signature verification and a timestamp to become an install candidate. |
@@ -89,7 +90,7 @@ The runtime contains the qpdf executable and library plus its app-local MSVC run
 
 ## Windows packaging and clean guests
 
-The preview label is **0.1.0**. The MSIX deployment version is **1.0.1.0**, set separately in [workspace metadata](../Cargo.toml). Microsoft requires a [nonzero package major version](https://learn.microsoft.com/en-us/uwp/schemas/appxpackage/uapmanifestschema/element-f-identity). The [application declaration](https://learn.microsoft.com/en-us/uwp/schemas/appxpackage/uapmanifestschema/element-f-application) uses the packaged classic runtime at medium integrity, with one Start entry. Only the reader receives full-trust activation. For rehearsals of a higher release use `-PackageVersion` and four decimal components. Retain the name, architecture, publisher and signing identity. Keep the deployment version strictly increasing, including fixes that restore earlier behavior.
+The preview label is **0.1.1**. The MSIX deployment version is **1.0.2.0**, set separately in [workspace metadata](../Cargo.toml). Microsoft requires a [nonzero package major version](https://learn.microsoft.com/en-us/uwp/schemas/appxpackage/uapmanifestschema/element-f-identity). The [application declaration](https://learn.microsoft.com/en-us/uwp/schemas/appxpackage/uapmanifestschema/element-f-application) uses the packaged classic runtime at medium integrity, with one Start entry. Only the reader receives full-trust activation. For rehearsals of a higher release use `-PackageVersion` and four decimal components. Retain the name, architecture, publisher and signing identity. Keep the deployment version strictly increasing, including fixes that restore earlier behavior.
 
 Use a release workstation with a trusted code-signing certificate in the current user's certificate store. Supply the Windows SDK MakeAppx and SignTool programs. Running [windows.ps1](../scripts/pack/windows.ps1) without signing options produces an unsigned development artifact. Never install trust roots or relax Windows policy for a build.
 
@@ -294,7 +295,7 @@ Run the [pan study](../scripts/qa/pans.py) on the same generated corpus used for
 ```bash
 python3 scripts/qa/pans.py "$corpus" target/pans
 python3 scripts/qa/budgets.py --pans target/pans --out target/pan-budgets.json
-python3 scripts/qa/win_engine.py dist/Mirelle-0.1.0-win64.zip \
+python3 scripts/qa/win_engine.py dist/Mirelle-0.1.1-win64.zip \
     --corpus "$corpus" --results target/worker-check
 ```
 
@@ -333,8 +334,8 @@ python3 scripts/qa/desktop.py target/desktop --wine --ui
 python3 scripts/qa/desktop.py target/settled-ui --wine --settled
 python3 scripts/qa/field_control.py target/field-comparison --wine
 python3 scripts/qa/field_control.py target/field-comparison --audit
-python3 scripts/qa/hit_test.py dist/Mirelle-0.1.0-win64.zip target/clicks
-python3 scripts/qa/support.py dist/Mirelle-0.1.0-win64.zip target/support
+python3 scripts/qa/hit_test.py dist/Mirelle-0.1.1-win64.zip target/clicks
+python3 scripts/qa/support.py dist/Mirelle-0.1.1-win64.zip target/support
 python3 scripts/qa/presentation.py target/observed --wine --enforce
 python3 scripts/qa/x11_motion.py target/two-readers --wine --transport copied
 python3 scripts/qa/saved.py target/saved-controls --wine --all-scales --controls 100 --one-level
@@ -360,8 +361,8 @@ The [standalone field comparison](../scripts/qa/field_control.py) uses a fresh d
 Rehearse a fresh extraction with [the portable test](../scripts/qa/portable.py). Run as a regular Linux user on the Wine QA host with the trusted ZIP from this build. The script creates separate temporary desktops and prefixes for a path with spaces, a non-ASCII path and a folder with write permission removed. It initializes Wine, supplies the compatibility runtime’s own zlib1.dll inside the disposable system directory where required and removes WINEPATH. After a successful no-op OS command without WINEPATH it measures first process creation to visible reader and usable picker. It records prefix setup separately. The two-second limit applies to each first picker. It opens the menu, opens and cancels the picker, checks Diagnostics and quits. The audit compares captured windows and the app inventory before and after each session. The checks cover the portable folder only. Follow the [native installation procedure](plan/installation.md) for Windows setup and removal.
 
 ```bash
-python3 scripts/qa/portable.py target/portable --wine --kit dist/Mirelle-0.1.0-win64.zip
-python3 scripts/qa/portable.py target/portable --audit --kit dist/Mirelle-0.1.0-win64.zip
+python3 scripts/qa/portable.py target/portable --wine --kit dist/Mirelle-0.1.1-win64.zip
+python3 scripts/qa/portable.py target/portable --audit --kit dist/Mirelle-0.1.1-win64.zip
 ```
 
 ### Portable test on a clean Windows machine

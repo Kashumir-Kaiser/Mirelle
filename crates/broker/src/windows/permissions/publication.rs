@@ -18,6 +18,14 @@ fn assert_same_access(actual: &Path, reference: &Path) {
     let actual = access_text(actual).unwrap();
     let reference = access_text(reference).unwrap();
     let (_, expected) = reference.split_once('(').expect("empty reference DACL");
+    // Print rights and flags only, never account identifiers.
+    let flags = |s: &str| {
+        s.split('(')
+            .skip(1)
+            .map(|a| a.split(';').take(3).collect::<Vec<_>>().join(";"))
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(flags(&actual), flags(&reference));
     assert!(actual.split_once('(').is_some_and(|(_, s)| s == expected));
 }
 

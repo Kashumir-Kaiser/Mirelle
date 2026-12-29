@@ -158,7 +158,7 @@ pub(crate) fn identity(file: &File) -> Result<FileId> {
 }
 
 fn stream_error(error: u32) -> Code {
-    // FILE_STREAM_INFO is mandatory. A missing implementation tells us
+    // A missing implementation tells us
     // nothing about alternate streams, even if the volume advertises NTFS.
     match error {
         ERROR_INVALID_FUNCTION | ERROR_NOT_SUPPORTED | ERROR_CALL_NOT_IMPLEMENTED => {
@@ -200,6 +200,13 @@ fn single_file(file: &File) -> Result<()> {
     Ok(())
 }
 pub(crate) fn plain(file: &File) -> Result<()> {
+    match inspect_streams(file) {
+        Err(Code::StreamCheck) => verify_streamless_volume(file),
+        result => result,
+    }
+}
+
+fn inspect_streams(file: &File) -> Result<()> {
     single_file(file)?;
     let mut streams = [0u64; 64];
     // SAFETY: the stream buffer is aligned, bounded and outlives the returned view.
@@ -251,7 +258,7 @@ pub(crate) fn reader(path: &Path) -> Result<File> {
 }
 pub(crate) fn seal(path: &Path, dir: bool) -> Result<File> {
     let mask = if dir {
-        FILE_READ_ATTRIBUTES
+        FILE_READ_ATTRIBUTES | FILE_LIST_DIRECTORY
     } else {
         FILE_GENERIC_READ
     };
@@ -270,7 +277,7 @@ pub(crate) fn seal(path: &Path, dir: bool) -> Result<File> {
     Ok(file)
 }
 pub(crate) fn publish(
-    _src: &Path,
+    src: &Path,
     dest: &Path,
     parent: &File,
     dir: bool,
@@ -285,7 +292,33 @@ pub(crate) fn publish(
         plain(from)?;
     }
     permissions::Destination::inherit(parent, dir)?.apply(from)?;
-    rename_checked(dest, from)
+    if !dir {
+        return rename_checked(dest, from);
+    }
+    // NTFS need not propagate a protected DACL to pre-existing files.
+    // This is a flat, private staging folder. Derive each file's permissions
+    // from its final parent and close every child before the atomic move.
+    let children = |private: bool| -> Result<()> {
+        for entry in std::fs::read_dir(src)? {
+            let child = seal(&entry?.path(), false)?;
+            if private {
+                permissions::reset_private(&child)?;
+            } else {
+                permissions::Destination::inherit(from, false)?.apply(&child)?;
+            }
+        }
+        Ok(())
+    };
+    if let Err(error) = children(false) {
+        permissions::reset_private(from)?;
+        children(true)?;
+        return Err(error);
+    }
+    let result = rename_checked(dest, from);
+    if result.is_err() {
+        children(true)?;
+    }
+    result
 }
 
 // Only the broker creates this file. It never leaves the exclusive CREATE_NEW
@@ -316,26 +349,10 @@ pub(crate) fn export_log(
     {
         return Err(Code::Destination);
     }
-    match plain(&file) {
+    match inspect_streams(&file) {
         Ok(()) => permissions::Destination::inherit(parent, false)?.apply(&file)?,
         Err(Code::StreamCheck) => {
-            // A failed enumeration alone proves nothing. Require a successful
-            // capability query on this exact file, never a drive-letter guess.
-            let mut flags = u32::MAX;
-            // SAFETY: flags is writable. All unused output buffers have zero length.
-            let ok = unsafe {
-                GetVolumeInformationByHandleW(
-                    file.as_raw_handle(),
-                    null_mut(),
-                    0,
-                    null_mut(),
-                    null_mut(),
-                    &mut flags,
-                    null_mut(),
-                    0,
-                )
-            };
-            log_volume(ok != 0, flags)?;
+            verify_streamless_volume(&file)?;
             // Some compatibility filesystems cannot construct an inherited
             // descriptor. Keep this explicit export private to its owner and SYSTEM.
             permissions::reset_private(&file)?;
@@ -345,7 +362,27 @@ pub(crate) fn export_log(
     rename_checked(&dest, &file)
 }
 
-fn log_volume(queried: bool, flags: u32) -> Result<()> {
+fn verify_streamless_volume(file: &File) -> Result<()> {
+    // A failed enumeration alone proves nothing. Require a successful
+    // capability query on this exact file, never a drive-letter guess.
+    let mut flags = u32::MAX;
+    // SAFETY: flags is writable. All unused output buffers have zero length.
+    let ok = unsafe {
+        GetVolumeInformationByHandleW(
+            file.as_raw_handle(),
+            null_mut(),
+            0,
+            null_mut(),
+            null_mut(),
+            &mut flags,
+            null_mut(),
+            0,
+        )
+    };
+    streamless_volume(ok != 0, flags)
+}
+
+fn streamless_volume(queried: bool, flags: u32) -> Result<()> {
     use windows_sys::Win32::System::SystemServices::FILE_PERSISTENT_ACLS;
     if queried && flags & (FILE_NAMED_STREAMS | FILE_PERSISTENT_ACLS) == FILE_PERSISTENT_ACLS {
         Ok(())
@@ -363,13 +400,13 @@ fn diagnostic_volume_needs_verified_absence_of_streams_and_persistent_acls() {
         FILE_PERSISTENT_ACLS | FILE_NAMED_STREAMS,
         u32::MAX,
     ] {
-        assert_eq!(log_volume(true, flags), Err(Code::StreamCheck));
+        assert_eq!(streamless_volume(true, flags), Err(Code::StreamCheck));
     }
     assert_eq!(
-        log_volume(false, FILE_PERSISTENT_ACLS),
+        streamless_volume(false, FILE_PERSISTENT_ACLS),
         Err(Code::StreamCheck)
     );
-    assert_eq!(log_volume(true, FILE_PERSISTENT_ACLS), Ok(()));
+    assert_eq!(streamless_volume(true, FILE_PERSISTENT_ACLS), Ok(()));
 }
 
 fn rename_checked(dest: &Path, from: &File) -> Result<()> {

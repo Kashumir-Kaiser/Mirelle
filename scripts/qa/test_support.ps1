@@ -3,7 +3,7 @@
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 . (Join-Path $PSScriptRoot 'support.ps1')
-$header = '{"v":1,"build":"0.1.0","detailed":false,"dropped":0}' + "`n"
+$header = '{"v":1,"build":"0.1.1","detailed":false,"dropped":0}' + "`n"
 $enabled = $header.Replace('false','true')
 $code = '{"code":"CODEC_FAILED","count":1}' + "`n"
 $intake = '{"v":1,"seq":1,"attempt":1,"event":"intake.end","op":"none","result":"ok","code":"OK","elapsed":"lt100ms"}' + "`n"

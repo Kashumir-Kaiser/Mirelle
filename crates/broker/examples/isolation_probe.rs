@@ -22,6 +22,13 @@ fn main() {
         Security::*,
         System::{JobObjects::*, Threading::*},
     };
+    // The sandbox has no inherited console. Preserve the failing assertion's
+    // source line for the parent without forwarding paths or user data.
+    std::panic::set_hook(Box::new(|info| {
+        if let Some(place) = info.location() {
+            std::process::exit(1000 + place.line() as i32);
+        }
+    }));
     let mut job = 0;
     let mut token = null_mut();
     let mut info = JOBOBJECT_EXTENDED_LIMIT_INFORMATION::default();
